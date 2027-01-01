@@ -1,0 +1,17 @@
+Microsoft (R) C/C++ Optimizing Compiler Version 19.52.37032 for x64
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+/std:c++latest is provided as a preview of language features from the latest C++
+working draft, and we're eager to hear about bugs and suggestions for improvements.
+However, note that these features are provided as-is without support, and subject
+to changes or removal as the working draft evolves. See
+https://go.microsoft.com/fwlink/?linkid=2045807 for details.
+
+cl : Command line warning D9024 : unrecognized source file type 'C:/Program Files/Git/nologo', object file assumed
+cl : Command line warning D9024 : unrecognized source file type 'C:/Program Files/Git/EHsc', object file assumed
+cl : Command line warning D9024 : unrecognized source file type 'C:/Program Files/Git/W4', object file assumed
+cl : Command line warning D9024 : unrecognized source file type 'C:/Program Files/Git/utf-8', object file assumed
+cl : Command line warning D9024 : unrecognized source file type 'I:/', object file assumed
+cl : Command line warning D9024 : unrecognized source file type '.', object file assumed
+test_bigtype.cpp
+tests/test_bigtype.cpp(6): fatal error C1083: Cannot open include file: 'bigtype.h': No such file or directory
