@@ -1,0 +1,19 @@
+# 构建产物
+build/
+cmake-build-*/
+*.exe
+*.o
+*.obj
+*.out
+a.out
+
+# 编辑器 / 系统
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 自测与示例产生的临时文件
+bigtype_selftest_tmp.txt
+bigtype_readme_tmp.txt
