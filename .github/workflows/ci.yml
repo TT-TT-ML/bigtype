@@ -3,8 +3,6 @@ name: CI
 on:
   push:
     branches: [ main, master ]
-    paths-ignore:
-      - 'ci_logs/**'
   pull_request:
   workflow_dispatch:
 
@@ -88,8 +86,6 @@ jobs:
   windows-msvc:
     name: MSVC /std:c++${{ matrix.std }}
     runs-on: windows-latest
-    permissions:
-      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -129,25 +125,6 @@ jobs:
           demo.exe >> log_demo.txt 2>&1
           type log_demo.txt
           if errorlevel 1 exit /b 1
-
-      - name: 回传失败日志
-        if: failure()
-        shell: bash
-        run: |
-          mkdir -p ci_logs
-          for f in log_*.txt; do
-            if [ -e "$f" ]; then cp "$f" "ci_logs/msvc-c${{ matrix.std }}-$f"; fi
-          done
-          if [ -z "$(git status --porcelain ci_logs)" ]; then exit 0; fi
-          git config user.email "ci@bigtype.local"
-          git config user.name "bigtype-ci"
-          git add -A ci_logs
-          git commit -m "ci: MSVC C++${{ matrix.std }} 失败日志" || exit 0
-          for i in 1 2 3 4 5; do
-            git pull --rebase --autostash -q && git push -q && exit 0
-            sleep 8
-          done
-          exit 0
 
   # ---------------------------------------------------------------------------
   #  CMake 完整矩阵（验证 CMakeLists.txt 本身可用）
