@@ -1,0 +1,33 @@
+name: en-patch
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 修正英文 README 并加语言切换
+        run: |
+          python3 - <<'PY'
+          import io
+          p='README.en.md'
+          t=io.open(p,encoding='utf-8').read()
+          t=t.replace('x oct o = "777";','oct o = "777";')
+          if 'README.md' not in t[:400]:
+              t=t.replace('# bigtype\n\n','# bigtype\n\n> Languages: [中文](README.md) · **English**\n\n',1)
+          io.open(p,'w',encoding='utf-8',newline='\n').write(t)
+          print(t[:300])
+          PY
+          git config user.email "ci@bigtype.local"
+          git config user.name "bigtype-ci"
+          git rm -q .github/workflows/en-patch.yml
+          git add README.en.md
+          git commit -m "docs: 修正英文示例并添加回中文入口"
+          git push
