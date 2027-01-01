@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------------------
+  #  Linux：GCC + Clang × C++11/14/17/20/23 × -O0/-O2（含 32 位构建）
+  # ---------------------------------------------------------------------------
+  linux:
+    name: ${{ matrix.compiler }} C++${{ matrix.std }} -O${{ matrix.opt }} ${{ matrix.arch }}bit
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [ g++, clang++ ]
+        std: [ 11, 14, 17, 20, 23 ]
+        opt: [ 0, 2 ]
+        arch: [ 64, 32 ]
+        exclude:
+          - compiler: clang++
+            arch: 32
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 32 位工具链
+        if: matrix.arch == 32
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-multilib
+
+      - name: 编译器版本
+        run: ${{ matrix.compiler }} --version | head -n 1
+
+      - name: 自测（核心 + cmath + 通用适配 + format）
+        run: |
+          set -e
+          ARCH_FLAGS=""
+          if [ "${{ matrix.arch }}" = "32" ]; then ARCH_FLAGS="-m32"; fi
+          ${{ matrix.compiler }} -std=c++${{ matrix.std }} -O${{ matrix.opt }} $ARCH_FLAGS \
+              -Wall -Wextra -Wpedantic -Wshadow \
+              -I . tests/test_bigtype.cpp -o test_bin
+          ./test_bin
+
+      - name: 宏开关组合
+        run: |
+          set -e
+          for D in "-DBIGTYPE_NO_IOSTREAM" "-DBIGTYPE_NO_SHORT_ALIAS" "-DBIGTYPE_NO_IOSTREAM -DBIGTYPE_NO_SHORT_ALIAS"; do
+            echo "== $D"
+            ${{ matrix.compiler }} -std=c++${{ matrix.std }} -O1 -Wall -Wextra $D \
+                -I . tests/macro_modes.cpp -o m
+            ./m
+          done
+
+      - name: README 示例
+        run: |
+          set -e
+          ${{ matrix.compiler }} -std=c++${{ matrix.std }} -O2 -Wall -Wextra \
+              -I . examples/demo.cpp -o demo && ./demo
+
+  # ---------------------------------------------------------------------------
+  #  消毒器：ASan + UBSan
+  # ---------------------------------------------------------------------------
+  sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: AddressSanitizer + UndefinedBehaviorSanitizer
+        run: |
+          set -e
+          g++ -std=c++20 -O1 -g -fno-omit-frame-pointer \
+              -fsanitize=address,undefined -fno-sanitize-recover=all \
+              -I . tests/test_bigtype.cpp -o san
+          ./san
+
+  # ---------------------------------------------------------------------------
+  #  Windows / MSVC（含先包含 <windows.h> 的宏冲突场景）
+  # ---------------------------------------------------------------------------
+  windows-msvc:
+    name: MSVC /std:c++${{ matrix.std }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        std: [ 14, 17, 20, latest ]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 准备 MSVC 环境
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: 自测
+        shell: cmd
+        run: |
+          cl /nologo /std:c++${{ matrix.std }} /EHsc /W4 /utf-8 /I . tests\test_bigtype.cpp /Fe:test_bin.exe
+          test_bin.exe
+
+      - name: 与 <windows.h> 共存
+        shell: cmd
+        run: |
+          cl /nologo /std:c++${{ matrix.std }} /EHsc /W4 /utf-8 /I . tests\portability_windows.cpp /Fe:win_exe.exe
+          win_exe.exe
+
+      - name: README 示例
+        shell: cmd
+        run: |
+          cl /nologo /std:c++${{ matrix.std }} /EHsc /W4 /utf-8 /I . examples\demo.cpp /Fe:demo.exe
+          demo.exe
+
+  # ---------------------------------------------------------------------------
+  #  CMake 完整矩阵（验证 CMakeLists.txt 本身可用）
+  # ---------------------------------------------------------------------------
+  cmake:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 配置 / 构建 / 运行全部用例
+        run: |
+          set -e
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j
+          ctest --test-dir build --output-on-failure
