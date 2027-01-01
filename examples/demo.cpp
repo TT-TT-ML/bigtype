@@ -98,7 +98,7 @@ int main() {
 #ifdef BIGTYPE_HAS_FORMAT
     {
         std::string s=std::format("{:#010x}  {:.2f}  {:^9}",l_int(255),l_float("3.14159"),l_int(-255));
-        chk("format",s,"0x000000ff  3.14      -255   ");
+        chk("format",s,"0x000000ff  3.14    -255   ");
     }
 #endif
     chk("str+",std::string("结果: ")+l_int(42),"结果: 42");
