@@ -101,25 +101,34 @@ jobs:
         uses: ilammy/msvc-dev-cmd@v1
 
       - name: 自测
-        shell: bash
+        shell: cmd
         run: |
-          set -o pipefail
-          cl /nologo /std:c++${{ matrix.std }} /EHsc /W4 /utf-8 /I . tests/test_bigtype.cpp /Fe:test_bin.exe 2>&1 | tee log_selftest.txt
-          ./test_bin.exe 2>&1 | tee -a log_selftest.txt
+          cl /nologo /std:c++${{ matrix.std }} /EHsc /W4 /utf-8 /I . tests\test_bigtype.cpp /Fe:test_bin.exe > log_selftest.txt 2>&1
+          type log_selftest.txt
+          if errorlevel 1 exit /b 1
+          test_bin.exe >> log_selftest.txt 2>&1
+          type log_selftest.txt
+          if errorlevel 1 exit /b 1
 
       - name: 与 <windows.h> 共存
-        shell: bash
+        shell: cmd
         run: |
-          set -o pipefail
-          cl /nologo /std:c++${{ matrix.std }} /EHsc /W4 /utf-8 /I . tests/portability_windows.cpp /Fe:win_exe.exe 2>&1 | tee log_win.txt
-          ./win_exe.exe 2>&1 | tee -a log_win.txt
+          cl /nologo /std:c++${{ matrix.std }} /EHsc /W4 /utf-8 /I . tests\portability_windows.cpp /Fe:win_exe.exe > log_win.txt 2>&1
+          type log_win.txt
+          if errorlevel 1 exit /b 1
+          win_exe.exe >> log_win.txt 2>&1
+          type log_win.txt
+          if errorlevel 1 exit /b 1
 
       - name: README 示例
-        shell: bash
+        shell: cmd
         run: |
-          set -o pipefail
-          cl /nologo /std:c++${{ matrix.std }} /EHsc /W4 /utf-8 /I . examples/demo.cpp /Fe:demo.exe 2>&1 | tee log_demo.txt
-          ./demo.exe 2>&1 | tee -a log_demo.txt
+          cl /nologo /std:c++${{ matrix.std }} /EHsc /W4 /utf-8 /I . examples\demo.cpp /Fe:demo.exe > log_demo.txt 2>&1
+          type log_demo.txt
+          if errorlevel 1 exit /b 1
+          demo.exe >> log_demo.txt 2>&1
+          type log_demo.txt
+          if errorlevel 1 exit /b 1
 
       - name: 回传失败日志
         if: failure()
