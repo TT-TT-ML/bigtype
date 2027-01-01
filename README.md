@@ -71,7 +71,7 @@ int main() {
 | --- | --- |
 | 流输出格式 | `std::cout << std::hex << std::showbase << std::setw(8) << std::setfill('0') << x` |
 | 流输入 | `std::cin >> x`，认十进制与 `0x / 0b / 0o` 前缀，非法输入置 `failbit` |
-| `printf` | `%bi` 系列 + `%bf`（见下文） |
+| `printf` | `%bi %bi` 系列 + `%bf`（见下文） |
 | C++20 `std::format` | `std::format("{:#010x}", x)`、`std::format("{:.2f}", y)`、`"{:>10}"`、`"{:^9}"`、`"{:+}"` |
 | 字符串拼接 | `"值=" + x`、`x + "!"`、`std::string s = x` |
 | 容器与哈希 | `std::unordered_set<l_int>`、`std::unordered_map<l_int, T>`（`std::hash` 已特化） |
@@ -247,9 +247,6 @@ l_float("3.5").save("data.txt", "b", T_LFLOAT);
 l_int   a = get("data.txt", "a", T_LINT);
 l_float b = get("data.txt", "b", T_LFLOAT);
 ```
-
-`get()` 实际返回 `big_value`（含 `found` / `type` / `text`），赋值给 `l_int` / `l_float` 时自动转换；
-需要判断键是否存在时用 `big_value v = get(...); if (v.found) ...`。
 
 文件是纯文本（默认首行 `# bigtype storage v1`），格式为 `<变量名>\t<类型号>\t<值>`，
 类型号 `1 = l_int`、`2 = l_float`，浮点值写成 `<尾数>e<指数>`，可跨平台、可人工查看与编辑。
