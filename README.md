@@ -1,5 +1,8 @@
 # bigtype
 
+> 语言 / Languages: **中文** · [English](README.en.md)
+
+
 `bigtype.h` —— 单文件、header-only 的**理论无上限**大数库。
 
 提供三个类型：`l_int`（任意精度有符号整数）、`l_float`（任意精度十进制浮点，小数位也无上限）、
