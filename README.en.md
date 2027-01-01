@@ -1,5 +1,7 @@
 # bigtype
 
+> Languages: [中文](README.md) · **English**
+
 `bigtype.h` — a single-file, header-only arbitrary-precision numeric library with **no theoretical upper limit**.
 
 It provides three types: `l_int` (arbitrary-precision signed integer), `l_float` (arbitrary-precision
@@ -167,7 +169,7 @@ a.toLongLong();                    // saturates to LLONG_MAX / LLONG_MIN when ou
 ```cpp
 hex h = 255;                       // toString() == "0xff"
 bit bi = "0b1010";                 // with or without the prefix
-x oct o = "777";                    // parsed in the type's own radix
+oct o = "777";                    // parsed in the type's own radix
 hex h2 = h + 1;                    // still hex after arithmetic, prints "0x100"
 h.toString(true);                  // "0XFF" (uppercase letters)
 h.toStringIn(10);                  // "255"
